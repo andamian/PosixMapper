@@ -32,8 +32,6 @@ get:
       $ref: ../vosi/vosi-std-responses.yaml#/not-authenticated
     '403':
       $ref: ../vosi/vosi-std-responses.yaml#/permission-denied
-    '404':
-      $ref: ../vosi/vosi-std-responses.yaml#/not-found
 post:
   operationId: create-usermap-entry
   tags:
@@ -52,21 +50,25 @@ post:
         example: "https://idp.example.net/ 2273b75c-33fd-4606-8119-37ed4909ba36"
   responses:
     '201':
-      $ref: '#/components/schemas/posix-users'
+      $ref: '#/components/schemas/posix-users-created'
     '401':
       $ref: ../vosi/vosi-std-responses.yaml#/not-authenticated
     '403':
       $ref: ../vosi/vosi-std-responses.yaml#/permission-denied
-    '404':
-      $ref: ../vosi/vosi-std-responses.yaml#/not-found
     '405':
       $ref: ../vosi/vosi-std-responses.yaml#/not-implemented
+    '409':
+      description: the identity already has a local posix mapping
+      content:
+        text/plain:
+          schema:
+            type: string
 
 components:
   schemas:
     posix-users:
       description: list of users with posix details
-      content:
+      content: &posix-users-content
         text/plain:
           description: posix users in /etc/passwd format
           schema:
@@ -104,3 +106,12 @@ components:
                   }
                 }
               ]
+    posix-users-created:
+      description: created local posix info for a user
+      headers:
+        location:
+          description: this endpoint with the allocated uid (...?uid=N)
+          schema:
+            type: string
+            format: uri
+      content: *posix-users-content

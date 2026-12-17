@@ -52,21 +52,29 @@ post:
         example: "ivo://foo.net/gms?group1"
   responses:
     '201':
-      $ref: '#/components/schemas/posix-groups'
+      $ref: '#/components/schemas/posix-groups-created'
+    '400':
+      description: group is not a local GMS URI or not a POSIX name
+      content:
+        text/plain:
+          schema:
+            type: string
     '401':
       $ref: ../vosi/vosi-std-responses.yaml#/not-authenticated
     '403':
       $ref: ../vosi/vosi-std-responses.yaml#/permission-denied
-    '404':
-      $ref: ../vosi/vosi-std-responses.yaml#/not-found
-    '405':
-      $ref: ../vosi/vosi-std-responses.yaml#/not-implemented
+    '409':
+      description: that POSIX name is already mapped, including a default user group
+      content:
+        text/plain:
+          schema:
+            type: string
 
 components:
   schemas:
     posix-groups:
       description: list of groups with posix details
-      content:
+      content: &posix-groups-content
         text/plain:
           description: posix groups in /etc/group format
           schema:
@@ -103,3 +111,12 @@ components:
                   }
                 },
               ]
+    posix-groups-created:
+      description: created local posix info for a group
+      headers:
+        location:
+          description: this endpoint with the allocated gid (...?gid=N)
+          schema:
+            type: string
+            format: uri
+      content: *posix-groups-content
