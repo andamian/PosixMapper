@@ -53,12 +53,6 @@ post:
   responses:
     '201':
       $ref: '#/components/schemas/posix-groups'
-    '400':
-      description: group is not a local GMS URI or not a POSIX name
-      content:
-        text/plain:
-          schema:
-            type: string
     '401':
       $ref: ../vosi/vosi-std-responses.yaml#/not-authenticated
     '403':
